@@ -1,31 +1,44 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, LogOut } from 'lucide-react';
+import { History, LayoutDashboard, LogOut, Plus } from 'lucide-react';
 import { useAuth, useLogout } from '../../hooks/useAuth.js';
+import { useUiStore } from '../../store/uiStore.js';
+
+const NAV_ITEMS = [
+  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/analyses/new', label: 'New analysis', icon: Plus },
+  { to: '/history', label: 'History', icon: History },
+];
 
 export function Sidebar() {
   const { data: user } = useAuth();
   const logout = useLogout();
+  const sidebarOpen = useUiStore((s) => s.sidebarOpen);
+  const setSidebarOpen = useUiStore((s) => s.setSidebarOpen);
 
   return (
     <aside
-      className="flex w-full flex-col justify-between border-b p-4 md:w-60 md:border-r md:border-b-0"
+      className={`${sidebarOpen ? 'flex' : 'hidden'} w-full flex-col justify-between border-b p-4 md:flex md:w-60 md:shrink-0 md:border-r md:border-b-0`}
       style={{
         backgroundColor: 'var(--rl-bg-surface)',
         borderColor: 'var(--rl-border-subtle)',
       }}
     >
       <nav className="space-y-1" aria-label="Workspace navigation">
-        <NavLink
-          to="/dashboard"
-          className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium"
-          style={({ isActive }) => ({
-            backgroundColor: isActive ? 'var(--rl-accent-soft)' : 'transparent',
-            color: isActive ? 'var(--rl-accent)' : 'var(--rl-text-primary)',
-          })}
-        >
-          <LayoutDashboard className="h-4 w-4" />
-          <span>Dashboard</span>
-        </NavLink>
+        {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
+          <NavLink
+            key={to}
+            to={to}
+            onClick={() => setSidebarOpen(false)}
+            className="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium"
+            style={({ isActive }) => ({
+              backgroundColor: isActive ? 'var(--rl-accent-soft)' : 'transparent',
+              color: isActive ? 'var(--rl-accent)' : 'var(--rl-text-primary)',
+            })}
+          >
+            <Icon className="h-4 w-4" />
+            <span>{label}</span>
+          </NavLink>
+        ))}
       </nav>
 
       {user && (
