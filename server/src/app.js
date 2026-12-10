@@ -9,6 +9,7 @@ import { createLogger } from './config/logger.js';
 import { createSessionMiddleware } from './config/session.js';
 import { createApiRouter } from './routes/index.js';
 import { createGitHubService } from './services/github.service.js';
+import { createAnalysisService } from './services/analysis.service.js';
 import { requireSameOrigin } from './middleware/requireSameOrigin.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
@@ -109,6 +110,12 @@ export function createApp(options = {}) {
       token: env.GITHUB_API_TOKEN,
       fetchFn: options.githubFetchFn,
     });
+  const analysisService =
+    options.analysisService ??
+    createAnalysisService({
+      githubService,
+      limits: options.analysisLimits,
+    });
 
   app.use(
     '/api',
@@ -118,9 +125,11 @@ export function createApp(options = {}) {
       sessionMiddleware,
       fetchFn: options.fetchFn,
       githubService,
+      analysisService,
       requireSameOriginMiddleware,
       authLimiter: options.authLimiter,
       githubLimiter: options.githubLimiter,
+      analysesLimiter: options.analysesLimiter,
       enableRateLimitInTest: options.enableRateLimitInTest,
     }),
   );

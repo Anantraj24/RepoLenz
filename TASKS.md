@@ -1,6 +1,6 @@
 # RepoLens — Implementation Tracker
 
-Status: Phases P0, P2, and P3 verified; Phase P1 automated checks verified (manual OAuth deferred to end checklist); Phases P4–P6 pending.
+Status: Phases P0, P2, P3, and P4 verified; Phase P1 automated checks verified (manual OAuth deferred to end checklist); Phases P5–P6 pending.
 Mark a checkbox only after its acceptance checks pass. Record actual commands, exit codes, relevant test counts, commit/diff and blockers. If already implemented, verify existing behavior before marking complete.
 
 ## P0 — Inspect and scaffold
@@ -32,9 +32,9 @@ Mark a checkbox only after its acceptance checks pass. Record actual commands, e
 
 ## P4 — API and persistence
 
-- [ ] Mongoose models/indexes; immutable commit cache; quotas and report size cap.
-- [ ] Exact API contracts and owner-scoped report list/read/delete.
-- [ ] Tests for duplicate scans, partial results, unsupported repos and owner isolation.
+- [x] Mongoose models/indexes; immutable commit cache; quotas and report size cap.
+- [x] Exact API contracts and owner-scoped report list/read/delete.
+- [x] Tests for duplicate scans, partial results, unsupported repos and owner isolation.
 
 ## P5 — Frontend and export
 
@@ -75,3 +75,7 @@ Mark a checkbox only after its acceptance checks pass. Record actual commands, e
 | P3    | `npm run lint`         | Exit 0 | ESLint `10.16.0` across root, `client/`, `server/` |
 | P3    | `npm test`             | Exit 0 (`41` tests passed) | Client `App.test.jsx` (`4`); Server `37` across `12` files (including all `9` pure analyzer unit suites + fixtures) |
 | P3    | `npm run build`        | Exit 0 (`2275` modules, `541ms`) | Built `client/dist/` cleanly |
+| P4    | `npm run format:check` | Exit 0 | Prettier matched all workspace files |
+| P4    | `npm run lint`         | Exit 0 | ESLint `10.16.0` across root, `client/`, `server/` |
+| P4    | `npm test`             | Exit 0 (`45` tests passed) | Client `App.test.jsx` (`4`); Server `41` across `13` files (including `analyses.test.js` (`4`) with `MongoMemoryServer`, cache/race, quotas, BSON cap, partial/unsupported, and owner isolation) |
+| P4    | `npm run build`        | Exit 0 (`2275` modules, `888ms`) | Built `client/dist/` cleanly |

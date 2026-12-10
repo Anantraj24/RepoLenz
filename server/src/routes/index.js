@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { isDatabaseReady } from '../config/database.js';
 import { createAuthRouter } from './auth.routes.js';
 import { createGitHubRouter } from './github.routes.js';
+import { createAnalysesRouter } from './analyses.routes.js';
 
 export function createApiRouter(options = {}) {
   const router = Router();
@@ -47,6 +48,17 @@ export function createApiRouter(options = {}) {
       env: options.env,
       githubService: options.githubService,
       githubLimiter: options.githubLimiter,
+      enableRateLimitInTest: options.enableRateLimitInTest,
+    }),
+  );
+
+  router.use(
+    '/analyses',
+    createAnalysesRouter({
+      env: options.env,
+      analysisService: options.analysisService,
+      requireSameOriginMiddleware: options.requireSameOriginMiddleware,
+      analysesLimiter: options.analysesLimiter,
       enableRateLimitInTest: options.enableRateLimitInTest,
     }),
   );

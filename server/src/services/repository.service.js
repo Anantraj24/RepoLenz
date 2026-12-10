@@ -3,7 +3,7 @@ import { selectRepositoryFiles } from '../analysis/selectFiles.js';
 import { AppError } from '../utils/AppError.js';
 import { parseGitHubRepoUrl } from '../utils/githubUrl.js';
 
-export async function inspectRepository({ url, githubService, signal }) {
+export async function resolveRepositoryHead({ url, githubService, signal }) {
   const { owner, repo, canonicalUrl } = parseGitHubRepoUrl(url);
   const metadata = await githubService.getRepositoryMetadata({
     owner,
@@ -12,7 +12,7 @@ export async function inspectRepository({ url, githubService, signal }) {
     signal,
   });
 
-  const { commitSha } = await githubService.getBranchHeadCommit({
+  const { commitSha, treeSha } = await githubService.getBranchHeadCommit({
     owner: metadata.owner,
     repo: metadata.name,
     branch: metadata.defaultBranch,
@@ -20,9 +20,18 @@ export async function inspectRepository({ url, githubService, signal }) {
   });
 
   return {
-    ...metadata,
+    metadata: {
+      ...metadata,
+      commitSha,
+    },
     commitSha,
+    treeSha,
   };
+}
+
+export async function inspectRepository({ url, githubService, signal }) {
+  const { metadata } = await resolveRepositoryHead({ url, githubService, signal });
+  return metadata;
 }
 
 export async function fetchRepositorySnapshot({
@@ -30,6 +39,7 @@ export async function fetchRepositorySnapshot({
   githubService,
   limits = ANALYSIS_LIMITS,
   signal: parentSignal,
+  prefetched = null,
 }) {
   const parsed = parseGitHubRepoUrl(url);
   const scanController = new AbortController();
@@ -52,19 +62,31 @@ export async function fetchRepositorySnapshot({
   }
 
   try {
-    const metadata = await githubService.getRepositoryMetadata({
-      owner: parsed.owner,
-      repo: parsed.repo,
-      canonicalUrl: parsed.canonicalUrl,
-      signal: scanController.signal,
-    });
+    let metadata;
+    let commitSha;
+    let treeSha;
 
-    const { commitSha, treeSha } = await githubService.getBranchHeadCommit({
-      owner: metadata.owner,
-      repo: metadata.name,
-      branch: metadata.defaultBranch,
-      signal: scanController.signal,
-    });
+    if (prefetched) {
+      metadata = prefetched.metadata;
+      commitSha = prefetched.commitSha;
+      treeSha = prefetched.treeSha;
+    } else {
+      metadata = await githubService.getRepositoryMetadata({
+        owner: parsed.owner,
+        repo: parsed.repo,
+        canonicalUrl: parsed.canonicalUrl,
+        signal: scanController.signal,
+      });
+
+      const head = await githubService.getBranchHeadCommit({
+        owner: metadata.owner,
+        repo: metadata.name,
+        branch: metadata.defaultBranch,
+        signal: scanController.signal,
+      });
+      commitSha = head.commitSha;
+      treeSha = head.treeSha;
+    }
 
     const treeResult = await githubService.getRecursiveTree({
       owner: metadata.owner,
