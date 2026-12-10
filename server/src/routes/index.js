@@ -1,5 +1,7 @@
 import { Router } from 'express';
 import { isDatabaseReady } from '../config/database.js';
+import { createAuthRouter } from './auth.routes.js';
+import { createGitHubRouter } from './github.routes.js';
 
 export function createApiRouter(options = {}) {
   const router = Router();
@@ -23,6 +25,31 @@ export function createApiRouter(options = {}) {
       },
     });
   });
+
+  if (options.sessionMiddleware) {
+    router.use(options.sessionMiddleware);
+  }
+
+  router.use(
+    '/auth',
+    createAuthRouter({
+      env: options.env,
+      fetchFn: options.fetchFn,
+      requireSameOriginMiddleware: options.requireSameOriginMiddleware,
+      authLimiter: options.authLimiter,
+      enableRateLimitInTest: options.enableRateLimitInTest,
+    }),
+  );
+
+  router.use(
+    '/github',
+    createGitHubRouter({
+      env: options.env,
+      githubService: options.githubService,
+      githubLimiter: options.githubLimiter,
+      enableRateLimitInTest: options.enableRateLimitInTest,
+    }),
+  );
 
   return router;
 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Moon, Sun } from 'lucide-react';
+import { useAuth } from '../../hooks/useAuth.js';
 
 function getInitialDarkTheme() {
   if (typeof window === 'undefined') {
@@ -18,6 +19,7 @@ function getInitialDarkTheme() {
 
 export function Header() {
   const [isDark, setIsDark] = useState(getInitialDarkTheme);
+  const { data: user } = useAuth();
 
   useEffect(() => {
     const root = document.documentElement;
@@ -54,6 +56,23 @@ export function Header() {
           >
             Overview
           </Link>
+          {user ? (
+            <Link
+              to="/dashboard"
+              className="rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
+              style={{ color: 'var(--rl-text-primary)' }}
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              to="/login"
+              className="rounded-md px-3 py-1.5 text-sm font-medium text-white transition-colors"
+              style={{ backgroundColor: 'var(--rl-accent)' }}
+            >
+              Sign in
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setIsDark((prev) => !prev)}

@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { loadEnv } from './config/env.js';
 import { createLogger } from './config/logger.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
@@ -7,14 +8,16 @@ async function startServer() {
   const env = loadEnv();
   const logger = createLogger(env.NODE_ENV);
 
+  let mongoClient = null;
   if (env.MONGODB_URI) {
     await connectDatabase(env.MONGODB_URI);
+    mongoClient = mongoose.connection.getClient();
     logger.info('Connected to MongoDB');
   } else {
     logger.warn('MONGODB_URI is not configured; /api/health will return 503 until connected');
   }
 
-  const app = createApp({ nodeEnv: env.NODE_ENV, logger });
+  const app = createApp({ env, logger, mongoClient });
 
   const server = app.listen(env.PORT, '0.0.0.0', () => {
     logger.info({ port: env.PORT, nodeEnv: env.NODE_ENV }, 'RepoLenz server listening');

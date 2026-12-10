@@ -79,6 +79,7 @@ describe('P0 health, error envelopes, and env configuration', () => {
       const app = createApp({
         nodeEnv: 'production',
         isDatabaseReady: () => true,
+        sessionMiddleware: (_req, _res, next) => next(),
         clientDistDir: tmpDist,
         serveClient: true,
       });

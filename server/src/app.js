@@ -6,7 +6,10 @@ import express from 'express';
 import helmet from 'helmet';
 import { pinoHttp } from 'pino-http';
 import { createLogger } from './config/logger.js';
+import { createSessionMiddleware } from './config/session.js';
 import { createApiRouter } from './routes/index.js';
+import { createGitHubService } from './services/github.service.js';
+import { requireSameOrigin } from './middleware/requireSameOrigin.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
@@ -29,7 +32,19 @@ function sanitizeRequestUrl(rawUrl) {
 }
 
 export function createApp(options = {}) {
-  const nodeEnv = options.nodeEnv ?? process.env.NODE_ENV ?? 'development';
+  const nodeEnv = options.env?.NODE_ENV ?? options.nodeEnv ?? process.env.NODE_ENV ?? 'development';
+  const env = options.env ?? {
+    NODE_ENV: nodeEnv,
+    APP_ORIGIN: options.appOrigin ?? 'http://localhost:5173',
+    SESSION_SECRET: options.sessionSecret ?? '',
+    MONGODB_URI: options.mongoUrl ?? '',
+    GITHUB_CLIENT_ID: options.githubClientId ?? '',
+    GITHUB_CLIENT_SECRET: options.githubClientSecret ?? '',
+    GITHUB_CALLBACK_URL:
+      options.githubCallbackUrl ?? 'http://localhost:5173/api/auth/github/callback',
+    GITHUB_API_TOKEN: options.githubApiToken ?? '',
+  };
+
   const logger = options.logger ?? createLogger(nodeEnv);
   const clientDistDir = options.clientDistDir ?? DEFAULT_CLIENT_DIST;
   const serveClient = options.serveClient ?? nodeEnv === 'production';
@@ -78,7 +93,37 @@ export function createApp(options = {}) {
 
   app.use(express.json({ limit: '16kb' }));
 
-  app.use('/api', createApiRouter({ isDatabaseReady: options.isDatabaseReady }));
+  const sessionMiddleware =
+    options.sessionMiddleware ??
+    createSessionMiddleware({
+      nodeEnv,
+      sessionSecret: env.SESSION_SECRET,
+      mongoUrl: options.mongoUrl ?? env.MONGODB_URI,
+      mongoClient: options.mongoClient ?? null,
+    });
+
+  const requireSameOriginMiddleware = requireSameOrigin(env.APP_ORIGIN);
+  const githubService =
+    options.githubService ??
+    createGitHubService({
+      token: env.GITHUB_API_TOKEN,
+      fetchFn: options.githubFetchFn,
+    });
+
+  app.use(
+    '/api',
+    createApiRouter({
+      env,
+      isDatabaseReady: options.isDatabaseReady,
+      sessionMiddleware,
+      fetchFn: options.fetchFn,
+      githubService,
+      requireSameOriginMiddleware,
+      authLimiter: options.authLimiter,
+      githubLimiter: options.githubLimiter,
+      enableRateLimitInTest: options.enableRateLimitInTest,
+    }),
+  );
   app.use('/api', notFound);
 
   if (serveClient && fs.existsSync(clientDistDir)) {

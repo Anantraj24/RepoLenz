@@ -1,17 +1,8 @@
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, FileCode2, GitFork, Layers, ShieldCheck, AlertCircle } from 'lucide-react';
-
-async function fetchHealthStatus() {
-  const response = await fetch('/api/health', {
-    credentials: 'same-origin',
-    headers: { Accept: 'application/json' },
-  });
-  const payload = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new Error(payload?.error?.message || `Health check failed (${response.status})`);
-  }
-  return payload?.data ?? { status: 'ok' };
-}
+import { httpGet } from '../api/http.js';
+import { useAuth } from '../hooks/useAuth.js';
 
 const CAPABILITIES = [
   {
@@ -41,9 +32,10 @@ const CAPABILITIES = [
 ];
 
 export function LandingPage() {
+  const { data: user } = useAuth();
   const healthQuery = useQuery({
     queryKey: ['api-health'],
-    queryFn: fetchHealthStatus,
+    queryFn: () => httpGet('/health'),
     retry: false,
   });
 
@@ -68,30 +60,40 @@ export function LandingPage() {
             limits on an immutable commit without executing repository code.
           </p>
 
-          <div
-            className="inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium"
-            style={{
-              backgroundColor: 'var(--rl-bg-elevated)',
-              borderColor: 'var(--rl-border-subtle)',
-            }}
-          >
-            {healthQuery.isPending && (
-              <span style={{ color: 'var(--rl-text-secondary)' }}>Checking API health...</span>
-            )}
-            {healthQuery.isSuccess && (
-              <>
-                <CheckCircle2 className="h-4 w-4" style={{ color: 'var(--rl-status-ok)' }} />
-                <span>API ready ({healthQuery.data.status})</span>
-              </>
-            )}
-            {healthQuery.isError && (
-              <>
-                <AlertCircle className="h-4 w-4" style={{ color: 'var(--rl-status-warn)' }} />
-                <span style={{ color: 'var(--rl-text-secondary)' }}>
-                  API offline or database unconfigured: {healthQuery.error.message}
-                </span>
-              </>
-            )}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <Link
+              to={user ? '/dashboard' : '/login'}
+              className="rounded-md px-4 py-2 text-sm font-medium text-white transition-colors"
+              style={{ backgroundColor: 'var(--rl-accent)' }}
+            >
+              {user ? 'Open dashboard' : 'Sign in with GitHub'}
+            </Link>
+
+            <div
+              className="inline-flex items-center gap-2 rounded-md border px-3 py-2 text-xs font-medium"
+              style={{
+                backgroundColor: 'var(--rl-bg-elevated)',
+                borderColor: 'var(--rl-border-subtle)',
+              }}
+            >
+              {healthQuery.isPending && (
+                <span style={{ color: 'var(--rl-text-secondary)' }}>Checking API health...</span>
+              )}
+              {healthQuery.isSuccess && (
+                <>
+                  <CheckCircle2 className="h-4 w-4" style={{ color: 'var(--rl-status-ok)' }} />
+                  <span>API ready ({healthQuery.data.status})</span>
+                </>
+              )}
+              {healthQuery.isError && (
+                <>
+                  <AlertCircle className="h-4 w-4" style={{ color: 'var(--rl-status-warn)' }} />
+                  <span style={{ color: 'var(--rl-text-secondary)' }}>
+                    API offline or database unconfigured: {healthQuery.error.message}
+                  </span>
+                </>
+              )}
+            </div>
           </div>
         </div>
       </section>

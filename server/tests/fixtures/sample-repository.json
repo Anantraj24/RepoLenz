@@ -1,0 +1,27 @@
+{
+  "repository": {
+    "githubId": "999001",
+    "owner": "fixture-org",
+    "name": "sample-ts-app",
+    "fullName": "fixture-org/sample-ts-app",
+    "url": "https://github.com/fixture-org/sample-ts-app",
+    "defaultBranch": "main",
+    "commitSha": "111122223333444455556666777788889999aaaa",
+    "description": "Deterministic fixture repository",
+    "stars": 12,
+    "forks": 3,
+    "primaryLanguage": "TypeScript"
+  },
+  "manifest": {
+    "name": "sample-ts-app",
+    "dependencies": {
+      "@scope/toolkit": "^1.2.0",
+      "unused-runtime-pkg": "^2.0.0",
+      "zod": "^4.0.0"
+    },
+    "devDependencies": {
+      "vitest": "^5.0.0"
+    }
+  },
+  "manifestStatus": "ok"
+}

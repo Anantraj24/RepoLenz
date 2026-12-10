@@ -1,6 +1,6 @@
 # RepoLens — Implementation Tracker
 
-Status: Phase P0 verified; Phases P1–P6 pending.
+Status: Phases P0, P2, and P3 verified; Phase P1 automated checks verified (manual OAuth deferred to end checklist); Phases P4–P6 pending.
 Mark a checkbox only after its acceptance checks pass. Record actual commands, exit codes, relevant test counts, commit/diff and blockers. If already implemented, verify existing behavior before marking complete.
 
 ## P0 — Inspect and scaffold
@@ -12,23 +12,23 @@ Mark a checkbox only after its acceptance checks pass. Record actual commands, e
 
 ## P1 — Authentication
 
-- [ ] GitHub OAuth state validation, token exchange, identity upsert and session regeneration.
-- [ ] Mongo-backed cookies, same-origin checks, logout and protected routes.
-- [ ] Test unauthorized access, mismatched/replayed state and session flow.
+- [x] GitHub OAuth state validation, token exchange, identity upsert and session regeneration.
+- [x] Mongo-backed cookies, same-origin checks, logout and protected routes.
+- [x] Test unauthorized access, mismatched/replayed state and session flow.
 - [ ] Manual local OAuth verification with user-provided credentials.
 
 ## P2 — GitHub retrieval
 
-- [ ] Strict URL validation and repository metadata/commit/tree retrieval.
-- [ ] Safe blob selection, bounded transport, deadlines and rate limits.
-- [ ] Tests: SSRF attempts, truncated trees, malformed blobs, timeout, missing/private repo.
+- [x] Strict URL validation and repository metadata/commit/tree retrieval.
+- [x] Safe blob selection, bounded transport, deadlines and rate limits.
+- [x] Tests: SSRF attempts, truncated trees, malformed blobs, timeout, missing/private repo.
 
 ## P3 — Analysis engine
 
-- [ ] Babel parse/extract/resolve imports; graph and Tarjan SCC.
-- [ ] Cyclomatic estimates, unused imports, eligible dependency candidates.
-- [ ] Deterministic issues, metrics, score deductions and coverage states.
-- [ ] Fixtures: cycles, self-loops, aliases, TS/JSX, nested functions, incomplete scans.
+- [x] Babel parse/extract/resolve imports; graph and Tarjan SCC.
+- [x] Cyclomatic estimates, unused imports, eligible dependency candidates.
+- [x] Deterministic issues, metrics, score deductions and coverage states.
+- [x] Fixtures: cycles, self-loops, aliases, TS/JSX, nested functions, incomplete scans.
 
 ## P4 — API and persistence
 
@@ -62,3 +62,16 @@ Mark a checkbox only after its acceptance checks pass. Record actual commands, e
 | P0    | `npm test`             | Exit 0 (`8` tests passed) | Client `App.test.jsx` (`2` tests); Server `health.test.js` (`6` tests) |
 | P0    | `npm run build`        | Exit 0 (`2267` modules, `512ms`) | Built `client/dist/` (`index.html`, CSS, JS bundle) |
 | P0    | `Test-Path .env` & `git status --short` | `False` / clean ignores | `git init -b main` complete; no `.env` or secrets tracked |
+| P1    | `npm run format:check` | Exit 0 | Prettier matched all client/server/config files |
+| P1    | `npm run lint`         | Exit 0 | ESLint `10.16.0` across root, `client/`, `server/` |
+| P1    | `npm test`             | Exit 0 (`15` tests passed) | Client `App.test.jsx` (`4`); Server `health.test.js` (`6`) + `auth.test.js` (`5` with `MongoMemoryServer` + `connect-mongo` + mocked GitHub OAuth) |
+| P1    | `npm run build`        | Exit 0 (`2275` modules, `587ms`) | Built `client/dist/` cleanly |
+| P1    | Manual local GitHub OAuth check | Blocked | Requires local `.env` with `MONGODB_URI`, `SESSION_SECRET`, `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
+| P2    | `npm run format:check` | Exit 0 | Prettier matched all workspace files |
+| P2    | `npm run lint`         | Exit 0 | ESLint `10.16.0` across root, `client/`, `server/` |
+| P2    | `npm test`             | Exit 0 (`25` tests passed) | Client `App.test.jsx` (`4`); Server `githubUrl.test.js` (`2`), `selectFiles.test.js` (`2`), `health.test.js` (`6`), `auth.test.js` (`5`), `github.test.js` (`6`) |
+| P2    | `npm run build`        | Exit 0 (`2275` modules, `590ms`) | Built `client/dist/` cleanly |
+| P3    | `npm run format:check` | Exit 0 | Prettier matched all workspace files |
+| P3    | `npm run lint`         | Exit 0 | ESLint `10.16.0` across root, `client/`, `server/` |
+| P3    | `npm test`             | Exit 0 (`41` tests passed) | Client `App.test.jsx` (`4`); Server `37` across `12` files (including all `9` pure analyzer unit suites + fixtures) |
+| P3    | `npm run build`        | Exit 0 (`2275` modules, `541ms`) | Built `client/dist/` cleanly |
